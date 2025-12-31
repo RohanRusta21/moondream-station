@@ -1,0 +1,35 @@
+FROM nvidia/cuda:12.1.1-runtime-ubuntu22.04
+LABEL maintainer="Moondream"
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3.11 \
+    python3.11-dev \
+    python3-pip \
+    python3.11-venv \
+    git \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set Python 3.11 as default
+RUN update-alternatives --install /usr/bin/python python /usr/bin/python3.11 1
+
+WORKDIR /app
+
+# Copy requirements first for better caching
+COPY requirements.txt .
+
+# Upgrade pip and install dependencies
+RUN pip3 install --no-cache-dir --upgrade pip && \
+    pip3 install --no-cache-dir -r requirements.txt
+
+COPY . .
+RUN pip3 install --no-cache-dir -e .
+
+# Pre-configure for CUDA 12.1 (matching base image)
+RUN mkdir -p /root/.moondream-station && \
+    echo '{"torch_cuda_version": "cu121", "torch_index_url": "https://download.pytorch.org/whl/cu121"}' \
+    > /root/.moondream-station/config.json
+
+EXPOSE 2020
+
+# Start the API server automatically
+CMD ["moondream-station"]

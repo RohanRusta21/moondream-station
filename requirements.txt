@@ -9,3 +9,5 @@ pillow>=9.0
 packaging>=21.0
 posthog>=3.0.0
 prompt-toolkit>=3.0.0
+torch==2.1.0+cu121
+torchvision==0.16.0+cu121
